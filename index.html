@@ -35,6 +35,8 @@
   }
   article h2{font-size:21px; line-height:1.5; margin:0}
   .period{display:block; color:var(--muted); font-size:14.5px; margin-top:4px}
+  .status{display:block; color:var(--muted); font-size:13.5px; margin-top:2px}
+  .status.err{color:var(--rust); font-weight:700}
   .fig{
     color:var(--rust); font-size:30px; font-weight:700; line-height:1.35;
     font-variant-numeric:tabular-nums; unicode-bidi:isolate;
@@ -64,17 +66,18 @@
 <a class="skip" href="#main">تخطَّ إلى المؤشرات</a>
 <header>
   <h1>وكيل بيانات سوريا</h1>
-  <p>ست لوحات، كل رقم بفترته ومصدره وفجوته. ما منجمعهن برقم واحد.</p>
+  <p>ست لوحات، كل رقم بفترته ومصدره وفجوته. ما منجمعهن برقم واحد. المطار وUSDT بينقرأوا حياً من موقعيهن عند فتح الصفحة، والباقي لقطات مؤرخة بجانب أرقامها.</p>
 </header>
 <main id="main">
   <article aria-labelledby="t-airport">
     <div>
       <h2 id="t-airport">المطار</h2>
-      <span class="period">لقطة 26 كانون الأول 2026، 19:33 UTC</span>
+      <span class="period" id="airport-period">بيانات حتى 27 كانون الأول 2026، 19:54 UTC</span>
+      <span class="status" id="airport-status">لقطة مؤرخة مكتوبة بالصفحة؛ القراءة الحية من موقع المطار عند فتحها بجافاسكربت.</span>
     </div>
-    <div class="fig">526 مرصودة</div>
+    <div class="fig" id="airport-fig">604 مرصودة</div>
     <div>
-      <p>سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class="n">526</span> مرصودة تجارياً، <span class="n">1,942</span> مجدولة، <span class="n">170</span> غير مؤكدة، و<span class="n">34</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية (المجموع <span class="n">2,672</span> سجلاً). المجدول لا يعني أنه طار.</p>
+      <p id="airport-text">سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class="n">604</span> مرصودة تجارياً، <span class="n">1,932</span> مجدولة، <span class="n">186</span> غير مؤكدة، و<span class="n">34</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية (المجموع <span class="n">2,756</span> سجلاً). المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.</p>
       <a class="open" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">افتح مؤشر المطار</a>
     </div>
   </article>
@@ -82,7 +85,7 @@
   <article aria-labelledby="t-ports">
     <div>
       <h2 id="t-ports">الموانئ</h2>
-      <span class="period">تموز–تشرين الثاني 2026 مقابل الفترة نفسها من 2025</span>
+      <span class="period">لقطة ثابتة: تموز–تشرين الثاني 2026 مقابل الفترة نفسها من 2025</span>
     </div>
     <div class="fig">+22.7%</div>
     <div>
@@ -94,7 +97,7 @@
   <article aria-labelledby="t-crossings">
     <div>
       <h2 id="t-crossings">المعابر</h2>
-      <span class="period">سنة 2025 كاملة، كما نشرتها الهيئة</span>
+      <span class="period">لقطة ثابتة: سنة 2025 كاملة، كما نشرتها الهيئة</span>
     </div>
     <div class="fig">10.85 مليون</div>
     <div>
@@ -106,11 +109,12 @@
   <article aria-labelledby="t-usdt">
     <div>
       <h2 id="t-usdt">علاوة شراء USDT المعلنة</h2>
-      <span class="period">لقطة 26 كانون الأول 2026، 21:43 UTC</span>
+      <span class="period" id="usdt-period">لقطة 29 كانون الأول 2026، 01:48 UTC</span>
+      <span class="status" id="usdt-status">لقطة مؤرخة مكتوبة بالصفحة؛ القراءة الحية من موقع المؤشر عند فتحها بجافاسكربت.</span>
     </div>
-    <div class="fig">+7.6%<small>البيع +5.6%</small></div>
+    <div class="fig" id="usdt-fig">+9.7%<small>البيع +5.7%</small></div>
     <div>
-      <p>وسيط أفضل 10 عروض شراء Binance P2P: <span class="n">144.75</span> ليرة جديدة (علاوة البيع <span class="n">+5.6%</span> عند <span class="n">142.04</span>)، مقابل رسمي مرجعي <span class="n">134.50</span> (متوسط شراء/مبيع المصرف، نشرة 23 كانون الأول). عيّنة صغيرة: <span class="n">18</span> عرض شراء مفلتراً و<span class="n">20</span> عرض بيع؛ عروض معلنة لا صفقات منفذة. التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.</p>
+      <p id="usdt-text">وسيط أفضل 10 عروض شراء Binance P2P: <span class="n">147.50</span> ليرة جديدة (علاوة البيع <span class="n">+5.7%</span> عند <span class="n">142.14</span>)، مقابل رسمي مرجعي <span class="n">134.50</span> (متوسط شراء/مبيع المصرف، نشرة 23 كانون الأول 2026). عيّنة صغيرة: <span class="n">11</span> عرض شراء مفلتراً و<span class="n">16</span> عرض بيع؛ عروض معلنة لا صفقات منفذة. التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.</p>
       <a class="open" href="https://fahad0samara.github.io/Syrian-USDT-Premium-Indicator/">افتح مؤشر علاوة USDT</a>
     </div>
   </article>
@@ -118,7 +122,7 @@
   <article aria-labelledby="t-food">
     <div>
       <h2 id="t-food">سلة الغذاء مقابل الأجر</h2>
-      <span class="period">تموز 2026، نشرة WFP العدد 139</span>
+      <span class="period">لقطة ثابتة: تموز 2026، نشرة WFP العدد 139</span>
     </div>
     <div class="fig">17.3 يوم عمل</div>
     <div>
@@ -130,7 +134,7 @@
   <article class="provisional" aria-labelledby="t-night">
     <div>
       <h2 id="t-night">الإضاءة الليلية</h2>
-      <span class="period">تشرين الثاني 2026، NASA Black Marble</span>
+      <span class="period">لقطة ثابتة: تشرين الثاني 2026، NASA Black Marble</span>
     </div>
     <div class="fig">مؤقت<small>غير عنواني</small></div>
     <div>
@@ -139,7 +143,89 @@
   </article>
 </main>
 <footer>
-  <p>الفجوات معلنة، ولا رقم مخترع. كل مشروع بيحدّث بوتيرته، وأرقام هاللوحة لقطات بتاريخها لا بثاً حياً؛ حداثة كل رقم من موقعه. اللقطات المؤقتة موسومة متل ما هي.</p>
+  <p>الفجوات معلنة، ولا رقم مخترع. المطار وUSDT بينقرأوا عند فتح الصفحة من ملفات موقعيهن المنشورة، وبيظهر تاريخ كل لقطة بجانب رقمها؛ إذا فشل الجلب بيبقى الرقم المؤرخ المكتوب بالصفحة وموسوم صراحة إنه مو الحالي. باقي اللوحات لقطات ثابتة بتاريخها. حداثة كل رقم من موقعه، واللقطات المؤقتة موسومة متل ما هي.</p>
 </footer>
+<script>
+(function () {
+  "use strict";
+  var num = function (x) { return typeof x === "number" && isFinite(x); };
+  var fmt = function (x) { return x.toLocaleString("en-US"); };
+  var stamp = function (iso) {
+    return String(iso).replace("T", " ").slice(0, 16) + " UTC";
+  };
+  function setStatus(id, text, isErr) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = isErr ? "status err" : "status";
+  }
+  function fail(id) {
+    setStatus(id, "تعذّر الجلب الحي من موقع المؤشر الآن — المعروض لقطة مؤرخة مكتوبة بالصفحة، مو الرقم الحالي.", true);
+  }
+  function getJson(url) {
+    return fetch(url, { cache: "no-store" }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    });
+  }
+
+  // USDT: latest.json المنشور على موقع المؤشر نفسه (نفس أصل GitHub Pages).
+  setStatus("usdt-status", "جارٍ جلب أحدث لقطة من موقع مؤشر USDT…", false);
+  getJson("../Syrian-USDT-Premium-Indicator/data/latest.json").then(function (d) {
+    var b = d && d.user_buy, s = d && d.user_sell, o = d && d.official;
+    if (!b || !s || !o || !d.timestamp_utc ||
+        !num(b.premium_pct) || !num(s.premium_pct) ||
+        !num(b.median_best10_syp) || !num(s.median_best10_syp) ||
+        !num(b.n_filtered) || !num(s.n_filtered) ||
+        !num(o.mid_syp_per_usd) || !o.bulletin_date) throw new Error("bad shape");
+    var pct = function (x) { return (x >= 0 ? "+" : "") + x.toFixed(1) + "%"; };
+    document.getElementById("usdt-fig").innerHTML =
+      pct(b.premium_pct) + "<small>البيع " + pct(s.premium_pct) + "</small>";
+    document.getElementById("usdt-period").textContent =
+      "لقطة " + stamp(d.timestamp_utc);
+    document.getElementById("usdt-text").innerHTML =
+      "وسيط أفضل 10 عروض شراء Binance P2P: <span class=\"n\">" + b.median_best10_syp.toFixed(2) +
+      "</span> ليرة جديدة (علاوة البيع <span class=\"n\">" + pct(s.premium_pct) + "</span> عند <span class=\"n\">" +
+      s.median_best10_syp.toFixed(2) + "</span>)، مقابل رسمي مرجعي <span class=\"n\">" +
+      o.mid_syp_per_usd.toFixed(2) + "</span> (متوسط شراء/مبيع المصرف، نشرة " + o.bulletin_date +
+      "). عيّنة صغيرة: <span class=\"n\">" + fmt(b.n_filtered) + "</span> عرض شراء مفلتراً و<span class=\"n\">" +
+      fmt(s.n_filtered) + "</span> عرض بيع؛ عروض معلنة لا صفقات منفذة. التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.";
+    setStatus("usdt-status", "مقروء حياً من موقع مؤشر USDT عند فتح الصفحة.", false);
+  }).catch(function () { fail("usdt-status"); });
+
+  // المطار: عدّ سجلات flights-all.json المنشورة حسب طبيعة السجل،
+  // وتاريخ البيانات من static-meta.json على موقع المطار نفسه.
+  setStatus("airport-status", "جارٍ جلب أحدث سجلات من موقع المطار…", false);
+  Promise.all([
+    getJson("../Syrian-Airport-Data-Engine/api/flights-all.json"),
+    getJson("../Syrian-Airport-Data-Engine/static-meta.json")
+  ]).then(function (res) {
+    var flights = res[0] && res[0].flights, meta = res[1];
+    if (!Array.isArray(flights) || !flights.length || !meta || !meta.data_as_of) {
+      throw new Error("bad shape");
+    }
+    var c = { physical_movement: 0, scheduled_service: 0,
+              unverified_movement: 0, marketing_codeshare: 0 };
+    flights.forEach(function (f) {
+      if (Object.prototype.hasOwnProperty.call(c, f.record_nature)) c[f.record_nature]++;
+    });
+    var total = c.physical_movement + c.scheduled_service +
+                c.unverified_movement + c.marketing_codeshare;
+    // طبيعة سجل غير معروفة تعني أن التفصيل ناقص؛ لا نعرضه كأنه كامل.
+    if (total !== flights.length) throw new Error("unknown record nature");
+    document.getElementById("airport-fig").textContent =
+      fmt(c.physical_movement) + " مرصودة";
+    document.getElementById("airport-period").textContent =
+      "بيانات حتى " + stamp(meta.data_as_of);
+    document.getElementById("airport-text").innerHTML =
+      "سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class=\"n\">" + fmt(c.physical_movement) +
+      "</span> مرصودة تجارياً، <span class=\"n\">" + fmt(c.scheduled_service) +
+      "</span> مجدولة، <span class=\"n\">" + fmt(c.unverified_movement) +
+      "</span> غير مؤكدة، و<span class=\"n\">" + fmt(c.marketing_codeshare) +
+      "</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية (المجموع <span class=\"n\">" + fmt(total) +
+      "</span> سجلاً). المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.";
+    setStatus("airport-status", "مقروء حياً من سجلات موقع المطار المنشورة عند فتح الصفحة.", false);
+  }).catch(function () { fail("airport-status"); });
+})();
+</script>
 </body>
 </html>
