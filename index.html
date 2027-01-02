@@ -77,7 +77,7 @@
     </div>
     <div class="fig" id="airport-fig">604 مرصودة</div>
     <div>
-      <p id="airport-text">سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class="n">604</span> مرصودة تجارياً، <span class="n">1,932</span> مجدولة، <span class="n">186</span> غير مؤكدة، و<span class="n">34</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية (المجموع <span class="n">2,756</span> سجلاً). المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.</p>
+      <p id="airport-text">سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class="n">604</span> مرصودة تجارياً، <span class="n">1,932</span> مجدولة، <span class="n">186</span> غير مؤكدة، و<span class="n">34</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية. هالفئات ما بتنجمع برقم واحد: المرصود والمجدول وغير المؤكد والتسويقي طبيعتهن مختلفة. المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.</p>
       <a class="open" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">افتح مؤشر المطار</a>
     </div>
   </article>
@@ -138,7 +138,7 @@
     </div>
     <div class="fig">مؤقت<small>غير عنواني</small></div>
     <div>
-      <p><span class="n">67,383.696</span> مجموع سطوع تشرين الثاني 2026، مؤقت وبوابة الجودة لم تجتز بعد — لا يُقرأ اتجاهاً، ولا صفحة منشورة له بعد.</p>
+      <p>بوابة الجودة (Gate A) لم تجتز بعد، فما في رقم سطوع منشور هون ولا اتجاه يُقرأ منه، ولا صفحة منشورة له بعد. الرقم بيظهر بس إذا اجتاز بروتوكولاً مجمّداً قبل رؤية نتائجه.</p>
     </div>
   </article>
 </main>
@@ -208,10 +208,14 @@
     flights.forEach(function (f) {
       if (Object.prototype.hasOwnProperty.call(c, f.record_nature)) c[f.record_nature]++;
     });
-    var total = c.physical_movement + c.scheduled_service +
+    // حارس بوابة: accounted للتحقق من اكتمال التفصيل فقط — ممنوع عرضه
+    // أو جمع الفئات برقم واحد (مرصود/مجدول/غير مؤكد/تسويقي طبيعتهن مختلفة).
+    // وكمان ممنوع عرض رقم إضاءة ليلية قبل اجتياز Gate A ببروتوكول مجمّد.
+    // بيحرس هالشي tests/test_dashboard_gate.py.
+    var accounted = c.physical_movement + c.scheduled_service +
                 c.unverified_movement + c.marketing_codeshare;
     // طبيعة سجل غير معروفة تعني أن التفصيل ناقص؛ لا نعرضه كأنه كامل.
-    if (total !== flights.length) throw new Error("unknown record nature");
+    if (accounted !== flights.length) throw new Error("unknown record nature");
     document.getElementById("airport-fig").textContent =
       fmt(c.physical_movement) + " مرصودة";
     document.getElementById("airport-period").textContent =
@@ -221,8 +225,8 @@
       "</span> مرصودة تجارياً، <span class=\"n\">" + fmt(c.scheduled_service) +
       "</span> مجدولة، <span class=\"n\">" + fmt(c.unverified_movement) +
       "</span> غير مؤكدة، و<span class=\"n\">" + fmt(c.marketing_codeshare) +
-      "</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية (المجموع <span class=\"n\">" + fmt(total) +
-      "</span> سجلاً). المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.";
+      "</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية. هالفئات ما بتنجمع برقم واحد: " +
+      "المرصود والمجدول وغير المؤكد والتسويقي طبيعتهن مختلفة. المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.";
     setStatus("airport-status", "مقروء حياً من سجلات موقع المطار المنشورة عند فتح الصفحة.", false);
   }).catch(function () { fail("airport-status"); });
 })();
