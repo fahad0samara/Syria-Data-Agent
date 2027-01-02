@@ -837,7 +837,7 @@ class DashboardGateTest(unittest.TestCase):
         for marker in ("d.status", "b.confidence", "s.confidence",
                        "insufficient_sample", "low_confidence",
                        "لا علاوة عنوانية",
-                       "عيّنة صغيرة دون حد الثقة العادية",
+                       "عيّنة صغيرة بجهة",
                        "عدد العروض فوق حد الثقة العادية"):
             self.assertIn(marker, HTML)
         # عتبة تقادم ظاهرة للوحتين الحيتين فوق وتيرتهما المعلنة.
@@ -849,11 +849,56 @@ class DashboardGateTest(unittest.TestCase):
         self.assertIn("bulletinAgeDays", HTML)
         self.assertIn("source_warning", HTML)
         self.assertIn("نسخة تجريبية — ليست الموقع الحكومي الرسمي", HTML)
-        self.assertIn("عمرها 6 أيام عند اللقطة", HTML)
+        self.assertIn("عمرها يومان عند اللقطة", HTML)  # فرع حسابي بـJS لا لقطة ثابتة
         # بوابة هيئة الطيران تعيد نشر Flightradar24: ثابتاً وحياً.
         self.assertGreaterEqual(
             HTML.count("بوابة هيئة الطيران المدني السورية تعيد نشر بيانات Flightradar24"), 2)
 
+
+    def test_live_panels_have_no_static_numbers(self):
+        # حل جذري (2027-01-02 06:27): اللوحتان الحيتان (مطار/USDT)
+        # بلا أي رقم ثابت بالـHTML الثابت — لا علاوة ولا مقام ولا
+        # عدد عروض ولا أعداد فئات. تحديث اللقطة الثابتة كان يعيد
+        # الكسر مع كل لقطة جديدة، وتصحيح مقام معلن (134.50 أُلغي
+        # لصالح 138.00 بتاريخ 2027-01-02) ترك رقماً ملغياً منشوراً
+        # بلا JS. القراءة الحية بـJS وحدها تعرض الرقم بتاريخه،
+        # وعند فشلها/غيابها لا رقم بديلاً.
+        def static_panel(label):
+            m = re.search(
+                r'<article aria-labelledby="' + label + r'".*?</article>',
+                HTML, re.S)
+            self.assertIsNotNone(m, label)
+            return m.group(0)
+
+        def numbers_in(panel):
+            # أسماء منتجات فيها أرقام ليست قياسات: P2P وFlightradar24.
+            # الوسوم والروابط ليست نصاً معروضاً (h2، fahad0samara).
+            cleaned = re.sub(r"<[^>]*>", "", panel)
+            cleaned = cleaned.replace("Binance P2P", "").replace(
+                "Flightradar24", "")
+            return re.findall(r"[0-9\u0660-\u0669\u06f0-\u06f9%\u066a]",
+                              cleaned)
+
+        for label in ("t-airport", "t-usdt"):
+            panel = static_panel(label)
+            self.assertEqual(numbers_in(panel), [], label)
+            self.assertIn("تُقرأ حياً", panel, label)
+            self.assertIn("بلا رقم ثابت", panel, label)
+        # ولا قيم لقطة بعينها حرفياً بأي مكان بالصفحة (JS يحسبها
+        # من البيانات الحية، فلا حاجة لحرفي منها): المقام الملغي
+        # وعلاوتاه، والمقام المصحح وعلاوتا لقطته.
+        for literal in ("134.50", "138.00", "+9.7%", "+5.7%",
+                        "+5.4%", "+4.4%", "147.50", "142.14",
+                        "145.39", "144.08"):
+            self.assertNotIn(literal, HTML)
+        # صياغة الفشل/التذييل لا تعد برقم مؤرخ بديل بعد اليوم.
+        self.assertNotIn("المعروض لقطة مؤرخة", HTML)
+        self.assertNotIn("بيبقى الرقم المؤرخ", HTML)
+        self.assertIn("ما في رقم ثابت بديل", HTML)
+        # انحدار: الكاشف نفسه يمسك عودة أي رقم ثابت بصيغه.
+        for variant in ("+5.4%", "138.00", "\u0661\u0663\u0668",
+                        "604 مرصودة", "23 عرضاً"):
+            self.assertTrue(numbers_in(variant), variant)
 
 
 if __name__ == "__main__":
