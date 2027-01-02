@@ -77,7 +77,7 @@
     </div>
     <div class="fig" id="airport-fig">604 مرصودة</div>
     <div>
-      <p id="airport-text">سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class="n">604</span> مرصودة تجارياً، <span class="n">1,932</span> مجدولة، <span class="n">186</span> غير مؤكدة، و<span class="n">34</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية. هالفئات ما بتنجمع برقم واحد: المرصود والمجدول وغير المؤكد والتسويقي طبيعتهن مختلفة. المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.</p>
+      <p id="airport-text">سجلات ملتقطة من بوابة هيئة الطيران ومصادر تتبع تجارية: <span class="n">604</span> مرصودة تجارياً، <span class="n">1,932</span> مجدولة، <span class="n">186</span> غير مؤكدة، و<span class="n">34</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية. هالفئات ما بتنجمع برقم واحد: المرصود والمجدول وغير المؤكد والتسويقي طبيعتهن مختلفة. المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار. بوابة هيئة الطيران المدني السورية تعيد نشر بيانات Flightradar24 التجارية — ليست مصدراً رسمياً مستقلاً، ولا تُحسب شاهداً ثانياً مع مصدرها.</p>
       <a class="open" href="https://fahad0samara.github.io/Syrian-Airport-Data-Engine/">افتح مؤشر المطار</a>
     </div>
   </article>
@@ -114,7 +114,7 @@
     </div>
     <div class="fig" id="usdt-fig">+9.7%<small>البيع +5.7%</small></div>
     <div>
-      <p id="usdt-text">وسيط أفضل 10 عروض شراء Binance P2P: <span class="n">147.50</span> ليرة جديدة (علاوة البيع <span class="n">+5.7%</span> عند <span class="n">142.14</span>)، مقابل رسمي مرجعي <span class="n">134.50</span> (متوسط شراء/مبيع المصرف، نشرة 23 كانون الأول 2026). عيّنة صغيرة: <span class="n">11</span> عرض شراء مفلتراً و<span class="n">16</span> عرض بيع؛ عروض معلنة لا صفقات منفذة. التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.</p>
+      <p id="usdt-text">وسيط أفضل 10 عروض شراء Binance P2P: <span class="n">147.50</span> ليرة جديدة (علاوة البيع <span class="n">+5.7%</span> عند <span class="n">142.14</span>)، مقابل رسمي مرجعي <span class="n">134.50</span> (متوسط شراء/مبيع المصرف، نشرة 23 كانون الأول 2026، عمرها 6 أيام عند اللقطة؛ وصفحة المصرف المسحوبة تحمل شريط «نسخة تجريبية — ليست الموقع الحكومي الرسمي»). عيّنة صغيرة دون حد الثقة العادية (20 عرضاً مفلتراً لكل جهة): <span class="n">11</span> عرض شراء مفلتراً و<span class="n">16</span> عرض بيع؛ عروض معلنة لا صفقات منفذة. التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.</p>
       <a class="open" href="https://fahad0samara.github.io/Syrian-USDT-Premium-Indicator/">افتح مؤشر علاوة USDT</a>
     </div>
   </article>
@@ -167,29 +167,146 @@
       return r.json();
     });
   }
+  function esc(x) {
+    return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  // عتبة تقادم ظاهرة: فوق وتيرة التحديث المعلنة يصير وسم الحالة
+  // تحذيراً أحمر بعمر اللقطة، مو «مقروء حياً» وبس.
+  function staleStatus(id, iso, thresholdHours, cadenceText, okText) {
+    var ageHours = (Date.now() - Date.parse(iso)) / 3600000;
+    if (!isFinite(ageHours) || ageHours < -1) throw new Error("bad timestamp");
+    if (ageHours > thresholdHours) {
+      setStatus(id, "تنبيه تقادم: اللقطة عمرها " + ageHours.toFixed(1) +
+        " ساعة، فوق " + cadenceText + "؛ الرقم مؤرخ أعلاه ومو بالضرورة الحالي.", true);
+    } else {
+      setStatus(id, okText, false);
+    }
+  }
+  function bulletinAgeDays(snapshotIso, bulletinDate) {
+    var snapDay = Date.parse(String(snapshotIso).slice(0, 10) + "T00:00:00Z");
+    var bulDay = Date.parse(String(bulletinDate) + "T00:00:00Z");
+    if (!isFinite(snapDay) || !isFinite(bulDay)) throw new Error("bad bulletin date");
+    var ageDays = Math.round((snapDay - bulDay) / 86400000);
+    if (ageDays < 0) throw new Error("bulletin after snapshot");
+    return ageDays;
+  }
+  function daysText(n) {
+    if (n === 0) return "بتاريخ اللقطة نفسه";
+    if (n === 1) return "عمرها يوم واحد عند اللقطة";
+    if (n === 2) return "عمرها يومان عند اللقطة";
+    return "عمرها " + n + " أيام عند اللقطة";
+  }
 
   // USDT: latest.json المنشور على موقع المؤشر نفسه (نفس أصل GitHub Pages).
   setStatus("usdt-status", "جارٍ جلب أحدث لقطة من موقع مؤشر USDT…", false);
   getJson("../Syrian-USDT-Premium-Indicator/data/latest.json").then(function (d) {
+    try {
     var b = d && d.user_buy, s = d && d.user_sell, o = d && d.official;
-    if (!b || !s || !o || !d.timestamp_utc ||
-        !num(b.premium_pct) || !num(s.premium_pct) ||
-        !num(b.median_best10_syp) || !num(s.median_best10_syp) ||
-        !num(b.n_filtered) || !num(s.n_filtered) ||
-        !num(o.mid_syp_per_usd) || !o.bulletin_date) throw new Error("bad shape");
-    var pct = function (x) { return (x >= 0 ? "+" : "") + x.toFixed(1) + "%"; };
-    document.getElementById("usdt-fig").innerHTML =
-      pct(b.premium_pct) + "<small>البيع " + pct(s.premium_pct) + "</small>";
+    // منهجية المصدر: حد النشر 10 عروض مفلترة لكل جهة، وحد الثقة
+    // العادية 20. التفرع على status أولاً، وstatus/confidence
+    // بينفحصوا متقاطعاً مع العدد؛ دون حد النشر ما في علاوة
+    // عنوانية، وبين 10 و19 الوسم «عيّنة صغيرة» بجهتها الناقصة.
+    var confs = ["normal", "low", "insufficient"];
+    var statuses = ["ok", "low_confidence", "insufficient_sample", "gap"];
+    if (!d || !d.timestamp_utc || statuses.indexOf(d.status) < 0) {
+      throw new Error("bad shape");
+    }
     document.getElementById("usdt-period").textContent =
       "لقطة " + stamp(d.timestamp_utc);
-    document.getElementById("usdt-text").innerHTML =
-      "وسيط أفضل 10 عروض شراء Binance P2P: <span class=\"n\">" + b.median_best10_syp.toFixed(2) +
-      "</span> ليرة جديدة (علاوة البيع <span class=\"n\">" + pct(s.premium_pct) + "</span> عند <span class=\"n\">" +
-      s.median_best10_syp.toFixed(2) + "</span>)، مقابل رسمي مرجعي <span class=\"n\">" +
-      o.mid_syp_per_usd.toFixed(2) + "</span> (متوسط شراء/مبيع المصرف، نشرة " + o.bulletin_date +
-      "). عيّنة صغيرة: <span class=\"n\">" + fmt(b.n_filtered) + "</span> عرض شراء مفلتراً و<span class=\"n\">" +
-      fmt(s.n_filtered) + "</span> عرض بيع؛ عروض معلنة لا صفقات منفذة. التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.";
-    setStatus("usdt-status", "مقروء حياً من موقع مؤشر USDT عند فتح الصفحة.", false);
+    var capNote = (b && b.page_cap_reached) || (s && s.page_cap_reached)
+      ? " عيّنة مقصوصة بسقف التصفح (100 عرض مفلتر للجهة)؛ لا تُقدَّم هذه اللقطة كاملة."
+      : "";
+    if (d.status === "gap") {
+      document.getElementById("usdt-fig").innerHTML =
+        "لا رقم رئيسياً<small>فجوة رصد</small>";
+      document.getElementById("usdt-text").innerHTML =
+        "آخر محاولة رصد بهالتاريخ فشلت، فما في علاوة منشورة بهاللقطة، " +
+        "وما منعرض رقماً قديماً بدالها. غياب الرقم فجوة رصد، لا غياب سوق." +
+        capNote + " التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.";
+    } else {
+      if (!b || !s || confs.indexOf(b.confidence) < 0 ||
+          confs.indexOf(s.confidence) < 0 ||
+          !num(b.n_filtered) || !num(s.n_filtered)) {
+        throw new Error("bad shape");
+      }
+      var derived = function (side) {
+        return side.n_filtered < 10 ? "insufficient"
+          : side.n_filtered < 20 ? "low" : "normal";
+      };
+      if (derived(b) !== b.confidence || derived(s) !== s.confidence) {
+        throw new Error("confidence/count mismatch");
+      }
+      var expectStatus =
+        (b.confidence === "insufficient" || s.confidence === "insufficient")
+          ? "insufficient_sample"
+          : (b.confidence === "low" || s.confidence === "low")
+            ? "low_confidence" : "ok";
+      if (d.status !== expectStatus) throw new Error("status mismatch");
+      var counts = "<span class=\"n\">" + fmt(b.n_filtered) +
+        "</span> عرض شراء مفلتراً و<span class=\"n\">" + fmt(s.n_filtered) +
+        "</span> عرض بيع؛ عروض معلنة لا صفقات منفذة.";
+      var officialNote = "";
+      if (o && num(o.mid_syp_per_usd) && o.bulletin_date) {
+        officialNote = " الرسمي المرجعي <span class=\"n\">" +
+          o.mid_syp_per_usd.toFixed(2) +
+          "</span> (متوسط شراء/مبيع المصرف، نشرة " + esc(o.bulletin_date) +
+          "، " + daysText(bulletinAgeDays(d.timestamp_utc, o.bulletin_date)) +
+          "). " + esc(o.source_warning ||
+            "صفحة المصرف المسحوبة تحمل شريط «نسخة تجريبية — ليست الموقع الحكومي الرسمي».");
+      }
+      if (d.status === "insufficient_sample") {
+        var below = [];
+        if (b.confidence === "insufficient") below.push("الشراء");
+        if (s.confidence === "insufficient") below.push("البيع");
+        document.getElementById("usdt-fig").innerHTML =
+          "لا علاوة عنوانية<small>عيّنة غير كافية</small>";
+        document.getElementById("usdt-text").innerHTML =
+          "آخر لقطة دون حد النشر بمنهجية المصدر (10 عروض مفلترة لكل جهة)، " +
+          "وجهة " + below.join(" وال") + " دون هالحد، فما منعرض علاوة " +
+          "يُعتدّ بها؛ غياب الرقم لا يعني ثبات العلاوة ولا تطابقها مع الرسمي. " +
+          counts + officialNote + capNote +
+          " التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.";
+      } else {
+        if (!o || !num(b.premium_pct) || !num(s.premium_pct) ||
+            !num(b.median_best10_syp) || !num(s.median_best10_syp) ||
+            !num(o.mid_syp_per_usd) || !o.bulletin_date) {
+          throw new Error("bad shape");
+        }
+        var pct = function (x) {
+          return (x >= 0 ? "+" : "") + x.toFixed(1) + "%";
+        };
+        var lowSides = [];
+        if (b.confidence === "low") lowSides.push("الشراء");
+        if (s.confidence === "low") lowSides.push("البيع");
+        document.getElementById("usdt-fig").innerHTML =
+          pct(b.premium_pct) + "<small>البيع " + pct(s.premium_pct) + "</small>";
+        document.getElementById("usdt-text").innerHTML =
+          "وسيط أفضل 10 عروض شراء Binance P2P: <span class=\"n\">" +
+          b.median_best10_syp.toFixed(2) +
+          "</span> ليرة جديدة (علاوة البيع <span class=\"n\">" +
+          pct(s.premium_pct) + "</span> عند <span class=\"n\">" +
+          s.median_best10_syp.toFixed(2) + "</span>)، مقابل" + officialNote +
+          " " + (lowSides.length
+            ? "عيّنة صغيرة بجهة " + lowSides.join(" وال") +
+              " دون حد الثقة العادية (20 عرضاً مفلتراً لكل جهة)، " +
+              "والعروض قد تتكرر لمعلن واحد ولا مجال ثقة إحصائي محسوب؛ يُقرأ الرقم بحذر: "
+            : "عدد العروض فوق حد الثقة العادية (20 عرضاً مفلتراً لكل جهة): ") +
+          counts + capNote + " التحديث مجدول كل 6 ساعات وقد يتأخر أو يسقط.";
+      }
+    }
+    staleStatus("usdt-status", d.timestamp_utc, 6,
+      "وتيرة التحديث المعلنة (كل 6 ساعات)",
+      "مقروء حياً من موقع مؤشر USDT عند فتح الصفحة.");
+    } catch (e) {
+      // بيانات منشورة غير متسقة: لا علاوة ولا سقوط صامت للقطة قديمة.
+      document.getElementById("usdt-fig").innerHTML =
+        "لا علاوة عنوانية<small>بيانات غير متسقة</small>";
+      document.getElementById("usdt-text").textContent =
+        "بيانات اللقطة المنشورة غير متسقة، فما منعرض علاوة منها؛ التفاصيل بموقع المؤشر.";
+      setStatus("usdt-status",
+        "اللقطة المنشورة غير متسقة داخلياً — ما انعرض رقم منها.", true);
+    }
   }).catch(function () { fail("usdt-status"); });
 
   // المطار: عدّ سجلات flights-all.json المنشورة حسب طبيعة السجل،
@@ -226,8 +343,11 @@
       "</span> مجدولة، <span class=\"n\">" + fmt(c.unverified_movement) +
       "</span> غير مؤكدة، و<span class=\"n\">" + fmt(c.marketing_codeshare) +
       "</span> إدراجاً تسويقياً لا يُحسب رحلة إضافية. هالفئات ما بتنجمع برقم واحد: " +
-      "المرصود والمجدول وغير المؤكد والتسويقي طبيعتهن مختلفة. المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار.";
-    setStatus("airport-status", "مقروء حياً من سجلات موقع المطار المنشورة عند فتح الصفحة.", false);
+      "المرصود والمجدول وغير المؤكد والتسويقي طبيعتهن مختلفة. المجدول لا يعني أنه طار، والمرصود يعدّ السجلات كما التُقطت، مو تعداداً منزوع التكرار. " +
+      "بوابة هيئة الطيران المدني السورية تعيد نشر بيانات Flightradar24 التجارية — ليست مصدراً رسمياً مستقلاً، ولا تُحسب شاهداً ثانياً مع مصدرها.";
+    staleStatus("airport-status", meta.data_as_of, 12,
+      "فاصل الالتقاط المجدول (مرتين باليوم)",
+      "مقروء حياً من سجلات موقع المطار المنشورة عند فتح الصفحة.");
   }).catch(function () { fail("airport-status"); });
 })();
 </script>

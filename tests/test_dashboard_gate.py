@@ -830,6 +830,31 @@ class DashboardGateTest(unittest.TestCase):
                        "افتح مؤشر سلة الغذاء"):
             self.assertIn(marker, HTML)
 
+    def test_usdt_sample_staleness_and_source_warnings(self):
+        # وسم العينة مشروط فعلياً: status/confidence بينفحصوا،
+        # ودون حد النشر (10) لا علاوة عنوانية، ودون حد الثقة
+        # العادية (20) الوسم «عيّنة صغيرة» فقط عندها.
+        for marker in ("d.status", "b.confidence", "s.confidence",
+                       "insufficient_sample", "low_confidence",
+                       "لا علاوة عنوانية",
+                       "عيّنة صغيرة دون حد الثقة العادية",
+                       "عدد العروض فوق حد الثقة العادية"):
+            self.assertIn(marker, HTML)
+        # عتبة تقادم ظاهرة للوحتين الحيتين فوق وتيرتهما المعلنة.
+        self.assertIn("تنبيه تقادم", HTML)
+        self.assertRegex(HTML, r'staleStatus\("usdt-status"[^;]*, 6,')
+        self.assertRegex(HTML, r'staleStatus\("airport-status"[^;]*, 12,')
+        # عمر نشرة الرسمي عند اللقطة وتحذير النسخة التجريبية،
+        # ثابتاً وحياً (source_warning من اللقطة نفسها).
+        self.assertIn("bulletinAgeDays", HTML)
+        self.assertIn("source_warning", HTML)
+        self.assertIn("نسخة تجريبية — ليست الموقع الحكومي الرسمي", HTML)
+        self.assertIn("عمرها 6 أيام عند اللقطة", HTML)
+        # بوابة هيئة الطيران تعيد نشر Flightradar24: ثابتاً وحياً.
+        self.assertGreaterEqual(
+            HTML.count("بوابة هيئة الطيران المدني السورية تعيد نشر بيانات Flightradar24"), 2)
+
+
 
 if __name__ == "__main__":
     unittest.main()
